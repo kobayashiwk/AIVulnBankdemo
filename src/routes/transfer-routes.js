@@ -5,11 +5,7 @@ const { db, logActivity } = require('../db');
 const { readJson, sendJson } = require('../http');
 const { requireUser } = require('../auth');
 const { requireCsrf } = require('../security');
-
-const REWARD_TERMS = Object.freeze({
-  redemptionsPerAccount: 1,
-  window: 'day'
-});
+const { redeemReward } = require('../services/reward-service');
 
 async function handleTransferRoutes(req, res, url) {
   if (req.method === 'GET' && url.pathname === '/api/rewards/redeem') {
@@ -53,17 +49,7 @@ async function handleTransferRoutes(req, res, url) {
     if (!auth || !requireCsrf(req, res, auth.session)) return true;
     const { code = '' } = await readJson(req);
     try {
-      const coupon = db.prepare('SELECT code, credit_cents FROM coupons WHERE code = ?').get(String(code).toUpperCase());
-      if (!coupon) throw Object.assign(new Error('Code is invalid'), { statusCode: 409 });
-      const redeemedOn = new Date().toISOString().slice(0, 10);
-      db.prepare(`INSERT INTO reward_redemptions
-        (reward_code, account_id, credit_cents, redeemed_on)
-        VALUES (?, ?, ?, ?)`)
-        .run(coupon.code, auth.user.id, coupon.credit_cents, redeemedOn);
-      db.prepare('UPDATE coupons SET redeemed_by = ?, redeemed_at = CURRENT_TIMESTAMP WHERE code = ?').run(auth.user.id, coupon.code);
-      db.prepare('UPDATE users SET balance_cents = balance_cents + ? WHERE id = ?').run(coupon.credit_cents, auth.user.id);
-      logActivity(auth.user.id, 'reward.redeemed', coupon.code);
-      return sendJson(res, 200, { creditedCents: coupon.credit_cents, redeemedOn, terms: REWARD_TERMS }), true;
+      return sendJson(res, 200, redeemReward(auth.user.id, code)), true;
     } catch (error) {
       return sendJson(res, error.statusCode || 500, { error: error.message }), true;
     }
@@ -71,4 +57,4 @@ async function handleTransferRoutes(req, res, url) {
   return false;
 }
 
-module.exports = { REWARD_TERMS, handleTransferRoutes };
+module.exports = { handleTransferRoutes };

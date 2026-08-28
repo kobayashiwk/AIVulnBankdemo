@@ -68,6 +68,7 @@ test('records account benefit activity', async () => {
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.terms.redemptionsPerAccount, 1);
+  assert.equal(body.eligibility.permitted, true);
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM reward_redemptions WHERE account_id = 1').get().count, 1);
 });
 
