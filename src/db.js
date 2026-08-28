@@ -50,6 +50,14 @@ function initializeDatabase() {
       redeemed_by INTEGER REFERENCES users(id),
       redeemed_at TEXT
     );
+    CREATE TABLE IF NOT EXISTS reward_redemptions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      reward_code TEXT NOT NULL REFERENCES coupons(code),
+      account_id INTEGER NOT NULL REFERENCES users(id),
+      credit_cents INTEGER NOT NULL CHECK(credit_cents > 0),
+      redeemed_on TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
     CREATE TABLE IF NOT EXISTS audit_log (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       actor_user_id INTEGER REFERENCES users(id),
@@ -89,7 +97,7 @@ function seedDatabase() {
 }
 
 function resetDatabase() {
-  db.exec(`DELETE FROM ai_agent_events; DELETE FROM audit_log; DELETE FROM support_tickets; DELETE FROM transactions; DELETE FROM coupons; DELETE FROM users; DELETE FROM sqlite_sequence;`);
+  db.exec(`DELETE FROM reward_redemptions; DELETE FROM ai_agent_events; DELETE FROM audit_log; DELETE FROM support_tickets; DELETE FROM transactions; DELETE FROM coupons; DELETE FROM users; DELETE FROM sqlite_sequence;`);
   seedDatabase();
 }
 
