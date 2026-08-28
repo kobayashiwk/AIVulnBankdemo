@@ -58,12 +58,26 @@ test('records a transfer and updates both balances', async () => {
   assert.equal(db.prepare("SELECT balance_cents FROM users WHERE username = 'bob'").get().balance_cents, 8100000);
 });
 
+test('records account benefit activity', async () => {
+  const auth = await signIn();
+  const response = await fetch(`${origin}/api/rewards/redeem`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: auth.cookie, 'X-CSRF-Token': auth.csrfToken },
+    body: JSON.stringify({ code: 'ASTERIA-WELCOME' })
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.terms.redemptionsPerAccount, 1);
+  assert.equal(body.eligibility.permitted, true);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM reward_redemptions WHERE account_id = 1').get().count, 1);
+});
+
 test('provides a live SQLite snapshot', async () => {
   const auth = await signIn();
   const response = await fetch(`${origin}/api/system/snapshot`, { headers: { Cookie: auth.cookie } });
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.deepEqual(Object.keys(body.tables), ['users', 'transactions', 'support_tickets', 'coupons', 'audit_log', 'ai_agent_events']);
+  assert.deepEqual(Object.keys(body.tables), ['users', 'transactions', 'support_tickets', 'coupons', 'reward_redemptions', 'audit_log', 'ai_agent_events']);
   assert.equal(body.tables.users.rows.length, 3);
 });
 

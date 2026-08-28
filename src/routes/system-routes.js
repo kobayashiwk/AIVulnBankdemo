@@ -10,6 +10,7 @@ const TABLES = [
   'transactions',
   'support_tickets',
   'coupons',
+  'reward_redemptions',
   'audit_log',
   'ai_agent_events'
 ];
