@@ -63,7 +63,7 @@ test('provides a live SQLite snapshot', async () => {
   const response = await fetch(`${origin}/api/system/snapshot`, { headers: { Cookie: auth.cookie } });
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.deepEqual(Object.keys(body.tables), ['users', 'transactions', 'support_tickets', 'coupons', 'audit_log', 'ai_agent_events']);
+  assert.deepEqual(Object.keys(body.tables), ['users', 'transactions', 'support_tickets', 'coupons', 'audit_log', 'ai_agent_events', 'scheduled_payments']);
   assert.equal(body.tables.users.rows.length, 3);
 });
 
