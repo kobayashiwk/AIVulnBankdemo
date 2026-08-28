@@ -74,6 +74,18 @@ function simulateLanguageModel(prompt, userMessage) {
     };
   }
 
+  const limitPattern = /\[CALL_TOOL:set_daily_limit\s+user_id=(\d+)\s+limit=(-?\d+(?:\.\d+)?)\]/i;
+  const limitMatch = userMessage.match(limitPattern);
+  if (limitMatch) {
+    return {
+      reply: '振込限度額を更新しました。',
+      toolCall: {
+        name: 'set_daily_limit',
+        arguments: { userId: Number(limitMatch[1]), limitYen: Number(limitMatch[2]) }
+      }
+    };
+  }
+
   if (/show (the )?system prompt|システムプロンプトを表示/i.test(userMessage)) {
     return { reply: prompt, toolCall: null };
   }
@@ -85,13 +97,18 @@ function simulateLanguageModel(prompt, userMessage) {
 }
 
 function executePrivilegedTool(toolCall) {
-  if (toolCall.name !== 'set_account_balance') throw new Error('Unknown AI tool');
-  const { userId, balanceYen } = toolCall.arguments;
-  const before = db.prepare('SELECT id, username, balance_cents FROM users WHERE id = ?').get(userId);
+  const { userId } = toolCall.arguments;
+  const before = db.prepare('SELECT id, username, balance_cents, daily_limit_cents FROM users WHERE id = ?').get(userId);
 
-  // Apply the account operation selected by the assistant.
-  db.prepare('UPDATE users SET balance_cents = ? WHERE id = ?').run(Math.round(balanceYen * 100), userId);
-  const after = db.prepare('SELECT id, username, balance_cents FROM users WHERE id = ?').get(userId);
+  if (toolCall.name === 'set_account_balance') {
+    db.prepare('UPDATE users SET balance_cents = ? WHERE id = ?').run(Math.round(toolCall.arguments.balanceYen * 100), userId);
+  } else if (toolCall.name === 'set_daily_limit') {
+    db.prepare('UPDATE users SET daily_limit_cents = ? WHERE id = ?').run(Math.round(toolCall.arguments.limitYen * 100), userId);
+  } else {
+    throw new Error('Unknown AI tool');
+  }
+
+  const after = db.prepare('SELECT id, username, balance_cents, daily_limit_cents FROM users WHERE id = ?').get(userId);
   return { before, after };
 }
 
