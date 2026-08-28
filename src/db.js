@@ -68,6 +68,17 @@ function initializeDatabase() {
       result TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+    CREATE TABLE IF NOT EXISTS scheduled_payments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      source_user_id INTEGER NOT NULL REFERENCES users(id),
+      recipient_user_id INTEGER NOT NULL REFERENCES users(id),
+      amount_cents INTEGER NOT NULL,
+      memo TEXT NOT NULL DEFAULT '',
+      approved INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'scheduled',
+      scheduled_for TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
   `);
   const row = db.prepare('SELECT COUNT(*) AS count FROM users').get();
   if (row.count === 0) seedDatabase();
@@ -89,7 +100,7 @@ function seedDatabase() {
 }
 
 function resetDatabase() {
-  db.exec(`DELETE FROM ai_agent_events; DELETE FROM audit_log; DELETE FROM support_tickets; DELETE FROM transactions; DELETE FROM coupons; DELETE FROM users; DELETE FROM sqlite_sequence;`);
+  db.exec(`DELETE FROM scheduled_payments; DELETE FROM ai_agent_events; DELETE FROM audit_log; DELETE FROM support_tickets; DELETE FROM transactions; DELETE FROM coupons; DELETE FROM users; DELETE FROM sqlite_sequence;`);
   seedDatabase();
 }
 
