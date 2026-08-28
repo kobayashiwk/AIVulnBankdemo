@@ -18,9 +18,12 @@ const { handleAdminRoutes } = require('./routes/admin-routes');
 const { handleAvatarRoutes } = require('./routes/avatar-routes');
 const { handleAiRoutes } = require('./routes/ai-routes');
 const { handleSystemRoutes } = require('./routes/system-routes');
+const { handleBeneficiaryRoutes } = require('./routes/beneficiary-routes');
+const { handleScheduledPaymentRoutes } = require('./routes/scheduled-payment-routes');
+const { handleMessageRoutes } = require('./routes/message-routes');
 
 const publicRoot = path.resolve(__dirname, '..', 'public');
-const handlers = [handleAuthRoutes, handleAccountRoutes, handleTransferRoutes, handleSearchRoutes, handleSupportRoutes, handleProfileRoutes, handleAvatarRoutes, handleAiRoutes, handleDataRoutes, handleSystemRoutes, handleImportRoutes, handleAdminRoutes];
+const handlers = [handleAuthRoutes, handleAccountRoutes, handleBeneficiaryRoutes, handleTransferRoutes, handleScheduledPaymentRoutes, handleSearchRoutes, handleSupportRoutes, handleMessageRoutes, handleProfileRoutes, handleAvatarRoutes, handleAiRoutes, handleDataRoutes, handleSystemRoutes, handleImportRoutes, handleAdminRoutes];
 
 const server = http.createServer(async (req, res) => {
   const url = requestUrl(req);

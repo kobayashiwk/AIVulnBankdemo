@@ -11,7 +11,8 @@ const TABLES = [
   'support_tickets',
   'coupons',
   'audit_log',
-  'ai_agent_events'
+  'ai_agent_events',
+  'scheduled_payments'
 ];
 
 function createSnapshot() {
